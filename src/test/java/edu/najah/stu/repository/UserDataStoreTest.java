@@ -1,5 +1,6 @@
 package edu.najah.stu.repository;
 
+import edu.najah.stu.domain.Restaurant;
 import edu.najah.stu.domain.Role;
 import edu.najah.stu.domain.User;
 import edu.najah.stu.service.Pbkdf2PasswordHasher;
@@ -13,6 +14,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,8 +31,8 @@ class UserDataStoreTest {
         List<User> users = BundledUsers.load();
 
         assertEquals(List.of("sojood", "customer1"), users.stream().map(User::getUsername).toList());
-        assertEquals(Role.MANAGER, users.get(0).getRole());
-        assertEquals(Optional.of("manual-63"), users.get(0).getRestaurantId());
+        assertEquals(Role.ADMIN, users.get(0).getRole());
+        assertEquals(Optional.empty(), users.get(0).getRestaurantId());
         assertEquals(Role.CUSTOMER, users.get(1).getRole());
     }
 
@@ -44,11 +46,15 @@ class UserDataStoreTest {
     }
 
     @Test
-    void sojoodManagesARealRestaurant() {
+    void sojoodCanManageEveryBundledRestaurant() {
+        User sojood = BundledUsers.load().get(0);
         List<String> restaurantIds = RestaurantImporter.withDefaultStrategies().importBundledData().stream()
-                .map(restaurant -> restaurant.getId()).toList();
+                .map(Restaurant::getId).toList();
 
-        assertTrue(restaurantIds.contains(BundledUsers.load().get(0).getRestaurantId().orElseThrow()));
+        assertFalse(restaurantIds.isEmpty());
+        for (String restaurantId : restaurantIds) {
+            assertEquals(Optional.of(restaurantId), sojood.managing(restaurantId).getRestaurantId());
+        }
     }
 
     @Test

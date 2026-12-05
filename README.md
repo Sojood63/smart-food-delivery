@@ -61,6 +61,9 @@ Services depend on interfaces (`RestaurantRepository`, `EventPublisher`, `TimePr
 
 Customers order from menu 3 and see or cancel orders from menu 4. Managers move their
 restaurant's orders, assign drivers and take cash from "Orders of my restaurant".
+The admin (`sojood`) first picks any restaurant from a numbered list and then works on it like its manager.
+Before a driver is assigned, the program lists every driver who can take the order (distance and minutes);
+the manager then picks the nearest, the fastest, or a driver id from that list.
 Orders and the five demo drivers are kept in memory while the program runs.
 
 ## Run
@@ -77,7 +80,7 @@ Delete the `data/` folder to start again from the bundled data.
 
 | Username    | Password      | Role                                 |
 |-------------|---------------|--------------------------------------|
-| `sojood`    | `Manager123`  | Manager of Khamees (`manual-63`)     |
+| `sojood`    | `Manager123`  | Admin: picks and runs any restaurant |
 | `customer1` | `Customer123` | Customer                             |
 
 New customers can create their own account from the first screen.

@@ -32,7 +32,7 @@ public class User {
      * @param username     3 to 20 letters, digits, {@code _} or {@code .}
      * @param passwordHash the stored hash of the password; must not be empty
      * @param role         what the user may do; must not be null
-     * @param restaurantId the restaurant a manager runs; must be null for a customer
+     * @param restaurantId the restaurant a manager runs; must be null for a customer or an admin
      * @param email        where messages are sent; must look like an email address
      * @throws IllegalArgumentException if any value breaks these rules
      */
@@ -51,8 +51,8 @@ public class User {
         if (role == Role.MANAGER && !hasRestaurant) {
             throw new IllegalArgumentException("A manager must have a restaurant");
         }
-        if (role == Role.CUSTOMER && restaurantId != null) {
-            throw new IllegalArgumentException("A customer cannot have a restaurant");
+        if (role != Role.MANAGER && restaurantId != null) {
+            throw new IllegalArgumentException("Only a manager can have a restaurant");
         }
         if (!isValidEmail(email)) {
             throw new IllegalArgumentException("'" + email + "' is not a valid email address");
@@ -129,10 +129,26 @@ public class User {
     /**
      * Returns the restaurant this user manages.
      *
-     * @return the restaurant id, or empty for a customer
+     * @return the restaurant id, or empty for a customer or an admin
      */
     public Optional<String> getRestaurantId() {
         return Optional.ofNullable(restaurantId);
+    }
+
+    /**
+     * Lets an admin act as the manager of one restaurant. The returned user has
+     * the admin's name and email, so changes and emails still go to the admin.
+     *
+     * @param restaurantId the restaurant to run; must not be empty
+     * @return a manager view of this admin for that restaurant
+     * @throws IllegalStateException    if this user is not an admin
+     * @throws IllegalArgumentException if the restaurant id is empty
+     */
+    public User managing(String restaurantId) {
+        if (role != Role.ADMIN) {
+            throw new IllegalStateException("Only an admin can manage any restaurant");
+        }
+        return new User(username, passwordHash, Role.MANAGER, restaurantId, email);
     }
 
     /**

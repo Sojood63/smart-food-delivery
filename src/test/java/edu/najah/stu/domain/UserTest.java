@@ -56,6 +56,36 @@ class UserTest {
     }
 
     @Test
+    void adminWithRestaurantIsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new User("boss", HASH, Role.ADMIN, "manual-63", "boss@example.com"));
+    }
+
+    @Test
+    void adminCanActAsTheManagerOfAnyRestaurant() {
+        User admin = new User("sojood", HASH, Role.ADMIN, null, "sojood@example.com");
+
+        User asManager = admin.managing("manual-04");
+
+        assertEquals(Optional.empty(), admin.getRestaurantId());
+        assertEquals("Admin", admin.getRole().getDisplayName());
+        assertEquals(Role.MANAGER, asManager.getRole());
+        assertEquals(Optional.of("manual-04"), asManager.getRestaurantId());
+        assertEquals("sojood", asManager.getUsername());
+        assertEquals("sojood@example.com", asManager.getEmail());
+    }
+
+    @Test
+    void onlyAnAdminCanManageAnyRestaurant() {
+        User manager = new User("sojood", HASH, Role.MANAGER, "manual-63", "sojood@example.com");
+        User admin = new User("boss", HASH, Role.ADMIN, null, "boss@example.com");
+
+        assertThrows(IllegalStateException.class, () -> customer().managing("manual-04"));
+        assertThrows(IllegalStateException.class, () -> manager.managing("manual-04"));
+        assertThrows(IllegalArgumentException.class, () -> admin.managing(" "));
+    }
+
+    @Test
     void missingHashOrRoleIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new User("ali", "", Role.CUSTOMER, null, "a@b.co"));
         assertThrows(IllegalArgumentException.class, () -> new User("ali", null, Role.CUSTOMER, null, "a@b.co"));

@@ -1,11 +1,13 @@
 package edu.najah.stu.presentation;
 
+import edu.najah.stu.delivery.ChosenDriverStrategy;
 import edu.najah.stu.delivery.DriverAssignmentService;
 import edu.najah.stu.delivery.DriverSelectionStrategy;
 import edu.najah.stu.delivery.FastestDriverStrategy;
 import edu.najah.stu.delivery.NearestDriverStrategy;
 import edu.najah.stu.delivery.NoDriverAvailableException;
 import edu.najah.stu.domain.Driver;
+import edu.najah.stu.domain.Location;
 import edu.najah.stu.domain.Order;
 import edu.najah.stu.domain.OrderStatus;
 import edu.najah.stu.domain.PaymentStatus;
@@ -16,6 +18,7 @@ import edu.najah.stu.service.OrderService;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -106,15 +109,33 @@ public class RestaurantOrdersConsole {
 
     private void assignDriver(String restaurantId) {
         Order order = ownOrder(restaurantId);
-        String choice = io.answer("Choose by: 1) Nearest driver  2) Fastest driver");
+        printDrivers(order);
+        String choice = io.answer("Choose by: 1) Nearest driver  2) Fastest driver  3) A driver id from the list");
         DriverSelectionStrategy strategy = switch (choice) {
             case "1" -> new NearestDriverStrategy();
             case "2" -> new FastestDriverStrategy();
-            default -> throw new IllegalArgumentException("Please choose 1 or 2");
+            case "3" -> new ChosenDriverStrategy(io.answer("Driver id:"));
+            default -> throw new IllegalArgumentException("Please choose 1, 2 or 3");
         };
         Driver driver = driverService.assign(order.getId(), strategy);
         io.println(strategy.name() + ": " + driver.getName() + " (" + driver.vehicle() + ") will deliver order "
                 + order.getId());
+    }
+
+    private void printDrivers(Order order) {
+        List<Driver> eligible = driverService.eligibleDrivers(order);
+        if (eligible.isEmpty()) {
+            io.println("No available driver can take order " + order.getId() + " right now.");
+            return;
+        }
+        Location restaurant = order.getRestaurant().getLocation().orElseThrow();
+        Location customer = order.getAddress().location();
+        io.println("Drivers who can take order " + order.getId() + ":");
+        for (Driver driver : eligible) {
+            io.println(String.format(Locale.ROOT, "  %s | %s | %s | %.2f km from the restaurant | about %d min",
+                    driver.getId(), driver.getName(), driver.vehicle(),
+                    driver.getLocation().distanceKmTo(restaurant), driver.minutesToDeliver(restaurant, customer)));
+        }
     }
 
     private void takePayment(String restaurantId) {
