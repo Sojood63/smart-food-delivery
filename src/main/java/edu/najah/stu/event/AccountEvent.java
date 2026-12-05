@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
  * @param subject   the email subject
  * @param message   what happened
  */
-public record AccountEvent(User recipient, String subject, String message) implements SystemEvent {
+public record AccountEvent(User recipient, String subject, String message) implements UserEvent {
 
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("HH:mm 'on' yyyy-MM-dd");
 

@@ -4,6 +4,7 @@ import edu.najah.stu.domain.Role;
 import edu.najah.stu.domain.User;
 import edu.najah.stu.event.AccountEvent;
 import edu.najah.stu.event.EventBus;
+import edu.najah.stu.event.SystemEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -16,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /**
@@ -45,6 +48,25 @@ class EmailEventListenerTest {
         new EmailEventListener(mailSender).onEvent(AccountEvent.registered(layan));
 
         verify(mailSender).send("layan@example.com", "Welcome to Smart Food Delivery", BODY);
+    }
+
+    @Test
+    void eventsForDriversAreNotEmailed() {
+        SystemEvent forDriver = new SystemEvent() {
+            @Override
+            public String subject() {
+                return "New delivery O1";
+            }
+
+            @Override
+            public String message() {
+                return "Pick up the food.";
+            }
+        };
+
+        new EmailEventListener(mailSender).onEvent(forDriver);
+
+        verify(mailSender, never()).send(any(), any(), any());
     }
 
     @Test

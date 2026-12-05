@@ -12,6 +12,7 @@ import edu.najah.stu.domain.MotorcycleDriver;
 import edu.najah.stu.domain.Order;
 import edu.najah.stu.domain.OrderStatus;
 import edu.najah.stu.domain.StandardOrder;
+import edu.najah.stu.event.DriverEvent;
 import edu.najah.stu.event.EventPublisher;
 import edu.najah.stu.event.OrderEvent;
 import edu.najah.stu.payment.CashPaymentService;
@@ -76,6 +77,7 @@ class DriverAssignmentTest {
         assertEquals(DriverStatus.BUSY, car.getStatus());
         assertEquals(Optional.of(car), order.getDriver());
         verify(events).publish(OrderEvent.driverAssigned(order));
+        verify(events).publish(DriverEvent.assigned(order));
     }
 
     @Test

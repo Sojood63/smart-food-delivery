@@ -4,6 +4,7 @@ import edu.najah.stu.delivery.DriverAssignmentService;
 import edu.najah.stu.domain.Role;
 import edu.najah.stu.domain.User;
 import edu.najah.stu.event.EventBus;
+import edu.najah.stu.notification.DriverAppListener;
 import edu.najah.stu.notification.EmailEventListener;
 import edu.najah.stu.notification.MailSenders;
 import edu.najah.stu.payment.CashPaymentService;
@@ -98,6 +99,7 @@ public class Main {
 
     private void start() {
         events.subscribe(new EmailEventListener(MailSenders.fromSettings(System.getenv(), MAIL_SETTINGS, System.out)));
+        events.subscribe(new DriverAppListener(System.out));
         AuthService authService = new AuthService(users, new Pbkdf2PasswordHasher(), clock, events);
         LoginConsole loginConsole = new LoginConsole(authService, in, System.out);
 

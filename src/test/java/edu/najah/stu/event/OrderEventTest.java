@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -47,6 +48,35 @@ class OrderEventTest {
         assertSame(manager, event.recipient());
         assertEquals("New order O7", event.subject());
         assertTrue(event.message().startsWith("layan ordered 2 items (Standard)"));
+    }
+
+    @Test
+    void restaurantHearsAboutCancelledOrders() {
+        User manager = OrderTestData.jaltahManager();
+        OrderEvent event = OrderEvent.cancelledForRestaurant(manager, order);
+
+        assertSame(manager, event.recipient());
+        assertEquals("Order O7 cancelled by the customer", event.subject());
+        assertTrue(event.message().startsWith("layan cancelled"));
+    }
+
+    @Test
+    void driverHearsWhereToPickUpAndDeliver() {
+        MotorcycleDriver khaled = new MotorcycleDriver("D2", "Khaled", OrderTestData.CAMPUS);
+        order.assignDriver(khaled);
+
+        DriverEvent event = DriverEvent.assigned(order);
+
+        assertSame(khaled, event.driver());
+        assertSame(order, event.order());
+        assertEquals("New delivery O7", event.subject());
+        assertEquals("Pick up 2 items at Jaltah and deliver them to An-Najah Old Campus. Collect 61.00 ILS in cash.",
+                event.message());
+    }
+
+    @Test
+    void anOrderWithoutADriverHasNoDriverEvent() {
+        assertThrows(IllegalArgumentException.class, () -> DriverEvent.assigned(order));
     }
 
     @Test

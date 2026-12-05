@@ -2,12 +2,13 @@ package edu.najah.stu.notification;
 
 import edu.najah.stu.event.EventListener;
 import edu.najah.stu.event.SystemEvent;
+import edu.najah.stu.event.UserEvent;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Turns every system event into an email to the person it concerns
+ * Turns every event for a person with an account into an email to that person
  * (an observer in the Observer pattern).
  *
  * <p>If sending fails, the problem is logged and the program carries on,
@@ -35,10 +36,13 @@ public class EmailEventListener implements EventListener {
 
     @Override
     public void onEvent(SystemEvent event) {
-        String name = event.recipient().getUsername();
+        if (!(event instanceof UserEvent userEvent)) {
+            return;
+        }
+        String name = userEvent.recipient().getUsername();
         String body = "Hi " + name + ",\n\n" + event.message() + SIGNATURE;
         try {
-            mailSender.send(event.recipient().getEmail(), event.subject(), body);
+            mailSender.send(userEvent.recipient().getEmail(), event.subject(), body);
         } catch (MailException e) {
             LOGGER.log(Level.WARNING, e, () -> "Email '" + event.subject() + "' was not sent to " + name);
         }
