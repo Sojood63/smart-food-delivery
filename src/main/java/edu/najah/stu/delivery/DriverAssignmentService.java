@@ -3,6 +3,7 @@ package edu.najah.stu.delivery;
 import edu.najah.stu.domain.Driver;
 import edu.najah.stu.domain.Location;
 import edu.najah.stu.domain.Order;
+import edu.najah.stu.event.DriverEvent;
 import edu.najah.stu.event.EventPublisher;
 import edu.najah.stu.event.OrderEvent;
 import edu.najah.stu.repository.DriverRepository;
@@ -79,6 +80,7 @@ public class DriverAssignmentService {
         drivers.save(driver);
         orders.save(order);
         events.publish(OrderEvent.driverAssigned(order));
+        events.publish(DriverEvent.assigned(order));
         return driver;
     }
 }

@@ -12,7 +12,7 @@ import edu.najah.stu.domain.User;
  * @param subject   the email subject
  * @param message   what happened
  */
-public record OrderEvent(User recipient, Order order, String subject, String message) implements SystemEvent {
+public record OrderEvent(User recipient, Order order, String subject, String message) implements UserEvent {
 
     private static final String ORDER = "Order ";
 
@@ -31,7 +31,7 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
     /**
      * A restaurant received a new order.
      *
-     * @param manager the restaurant's manager
+     * @param manager the restaurant's manager, or the admin when it has none
      * @param order   the new order
      * @return the event for the manager
      */
@@ -39,6 +39,18 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
         return new OrderEvent(manager, order, "New order " + order.getId(),
                 order.getCustomer().getUsername() + " ordered " + order.itemCount() + " items ("
                         + order.getType().name() + "). Please confirm it.");
+    }
+
+    /**
+     * Tells the restaurant that the customer cancelled a pending order.
+     *
+     * @param staff the restaurant's manager, or the admin
+     * @param order the cancelled order
+     * @return the event for the restaurant
+     */
+    public static OrderEvent cancelledForRestaurant(User staff, Order order) {
+        return new OrderEvent(staff, order, ORDER + order.getId() + " cancelled by the customer",
+                order.getCustomer().getUsername() + " cancelled the order before it was prepared.");
     }
 
     /**

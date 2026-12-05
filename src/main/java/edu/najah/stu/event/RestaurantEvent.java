@@ -18,7 +18,7 @@ import java.math.BigDecimal;
  * @param message    what changed
  */
 public record RestaurantEvent(User recipient, Restaurant restaurant, String subject, String message)
-        implements SystemEvent {
+        implements UserEvent {
 
     private static final String CURRENCY = " ILS";
 

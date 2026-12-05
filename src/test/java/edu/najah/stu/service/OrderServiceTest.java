@@ -108,6 +108,21 @@ class OrderServiceTest {
     }
 
     @Test
+    void theAdminHearsAboutOrdersOfARestaurantWithNoManager() {
+        User admin = new User("sojood", "x", Role.ADMIN, null, "sojood@example.com");
+        OrderService withAdmin = new OrderService(OrderTestData.restaurants(), orders,
+                OrderTestData.users(layan, admin), new PricingService(() -> OrderTestData.MONDAY_4PM), payments,
+                () -> OrderTestData.MONDAY_4PM, events);
+
+        Order order = withAdmin.placeOrder(layan, JALTAH, basket(BURGER, 1), OrderTestData.campusAddress(),
+                new StandardOrder(), null);
+        withAdmin.cancelOrder(layan, order.getId());
+
+        verify(events).publish(OrderEvent.newOrderForRestaurant(admin, order));
+        verify(events).publish(OrderEvent.cancelledForRestaurant(admin, order));
+    }
+
+    @Test
     void expressOrderPaysTheExpressFeeAndPromoCodesDiscount() {
         Order express = service.placeOrder(layan, JALTAH, basket(BURGER, 1), OrderTestData.campusAddress(),
                 new ExpressOrder(), null);
@@ -227,6 +242,7 @@ class OrderServiceTest {
 
         assertEquals(OrderStatus.CANCELLED, cancelled.getStatus());
         verify(events).publish(OrderEvent.statusChanged(order));
+        verify(events).publish(OrderEvent.cancelledForRestaurant(manager, order));
     }
 
     @Test

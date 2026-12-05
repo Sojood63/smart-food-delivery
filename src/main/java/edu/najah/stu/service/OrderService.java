@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -128,7 +127,7 @@ public class OrderService {
                 bill, now);
         orders.save(order);
         events.publish(OrderEvent.placed(order));
-        managerOf(restaurant).ifPresent(manager -> events.publish(OrderEvent.newOrderForRestaurant(manager, order)));
+        staffOf(restaurant).forEach(staff -> events.publish(OrderEvent.newOrderForRestaurant(staff, order)));
         return order;
     }
 
@@ -153,6 +152,8 @@ public class OrderService {
         order.moveTo(OrderStatus.CANCELLED);
         orders.save(order);
         events.publish(OrderEvent.statusChanged(order));
+        staffOf(order.getRestaurant())
+                .forEach(staff -> events.publish(OrderEvent.cancelledForRestaurant(staff, order)));
         return order;
     }
 
@@ -162,10 +163,9 @@ public class OrderService {
      *
      * @param orderId the order
      * @param next    the next status
-     * @return the changed order
      * @throws IllegalStateException if the step is not allowed
      */
-    public Order updateStatus(String orderId, OrderStatus next) {
+    public void updateStatus(String orderId, OrderStatus next) {
         Order order = findOrder(orderId);
         if (next == OrderStatus.OUT_FOR_DELIVERY && order.getDriver().isEmpty()) {
             throw new IllegalStateException("Assign a driver before sending order " + orderId + " out");
@@ -176,7 +176,6 @@ public class OrderService {
         }
         orders.save(order);
         events.publish(OrderEvent.statusChanged(order));
-        return order;
     }
 
     /**
@@ -285,9 +284,14 @@ public class OrderService {
         return lines.stream().map(OrderLine::total).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private Optional<User> managerOf(Restaurant restaurant) {
-        return users.findAll().stream()
+    /** The restaurant's manager, or every admin when the restaurant has no manager. */
+    private List<User> staffOf(Restaurant restaurant) {
+        List<User> managers = users.findAll().stream()
                 .filter(user -> user.getRestaurantId().filter(restaurant.getId()::equals).isPresent())
-                .findFirst();
+                .toList();
+        if (!managers.isEmpty()) {
+            return managers;
+        }
+        return users.findAll().stream().filter(user -> user.getRole() == Role.ADMIN).toList();
     }
 }

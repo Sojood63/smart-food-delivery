@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class EventBusTest {
 
-    private record TestEvent(String subject) implements SystemEvent {
+    private record TestEvent(String subject) implements UserEvent {
 
         @Override
         public User recipient() {
