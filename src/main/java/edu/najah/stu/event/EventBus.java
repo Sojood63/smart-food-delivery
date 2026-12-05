@@ -19,6 +19,13 @@ public class EventBus implements EventPublisher {
     private final List<EventListener> listeners = new CopyOnWriteArrayList<>();
 
     /**
+     * Creates an event bus with no listeners yet.
+     */
+    public EventBus() {
+        // nothing to set up
+    }
+
+    /**
      * Adds a listener that will receive every later event.
      *
      * @param listener the listener; must not be null

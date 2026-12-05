@@ -27,6 +27,13 @@ public class EstimatedHoursStrategy implements HoursStrategy {
             Cuisine.PALESTINIAN, "Mo-Su 09:00-23:00",
             Cuisine.SEAFOOD, "Mo-Su 12:00-23:00"));
 
+    /**
+     * Creates a strategy that guesses hours from the kind of food.
+     */
+    public EstimatedHoursStrategy() {
+        // nothing to set up
+    }
+
     @Override
     public Optional<WeeklySchedule> resolve(ImportCandidate candidate) {
         return Optional.ofNullable(TYPICAL_HOURS.get(candidate.entry().cuisine()))

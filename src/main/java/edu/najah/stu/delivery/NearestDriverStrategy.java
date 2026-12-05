@@ -13,6 +13,13 @@ import java.util.Optional;
  */
 public class NearestDriverStrategy implements DriverSelectionStrategy {
 
+    /**
+     * Creates a strategy that picks the nearest driver.
+     */
+    public NearestDriverStrategy() {
+        // nothing to set up
+    }
+
     @Override
     public String name() {
         return "Nearest driver";

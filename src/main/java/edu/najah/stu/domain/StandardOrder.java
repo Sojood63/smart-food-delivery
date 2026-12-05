@@ -7,6 +7,13 @@ import java.time.LocalDateTime;
  */
 public final class StandardOrder implements OrderType {
 
+    /**
+     * Creates a standard order type.
+     */
+    public StandardOrder() {
+        // nothing to set up
+    }
+
     @Override
     public String name() {
         return "Standard";

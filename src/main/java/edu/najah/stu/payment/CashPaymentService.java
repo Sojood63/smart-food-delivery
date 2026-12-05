@@ -10,6 +10,13 @@ import java.math.BigDecimal;
  */
 public class CashPaymentService implements PaymentService {
 
+    /**
+     * Creates a cash payment service.
+     */
+    public CashPaymentService() {
+        // nothing to set up
+    }
+
     @Override
     public PaymentStatus pay(Order order, BigDecimal amount) {
         if (order == null || amount == null || amount.compareTo(order.total()) < 0) {

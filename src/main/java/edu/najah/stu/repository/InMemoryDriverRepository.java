@@ -16,6 +16,13 @@ import java.util.Map;
  */
 public class InMemoryDriverRepository implements DriverRepository {
 
+    /**
+     * Creates an empty driver repository.
+     */
+    public InMemoryDriverRepository() {
+        // nothing to set up
+    }
+
     /** The drivers by id. */
     private final Map<String, Driver> drivers = new LinkedHashMap<>();
 

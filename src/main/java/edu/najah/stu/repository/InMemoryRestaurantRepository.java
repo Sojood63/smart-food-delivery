@@ -13,6 +13,13 @@ import java.util.Optional;
  */
 public class InMemoryRestaurantRepository implements RestaurantRepository {
 
+    /**
+     * Creates an empty restaurant repository.
+     */
+    public InMemoryRestaurantRepository() {
+        // nothing to set up
+    }
+
     /** The restaurants by id, in the order they were first saved. */
     private final Map<String, Restaurant> restaurants = new LinkedHashMap<>();
 

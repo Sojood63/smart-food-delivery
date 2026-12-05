@@ -11,6 +11,13 @@ import java.util.Optional;
  */
 public class OsmHoursStrategy implements HoursStrategy {
 
+    /**
+     * Creates a strategy that reads OpenStreetMap opening hours.
+     */
+    public OsmHoursStrategy() {
+        // nothing to set up
+    }
+
     @Override
     public Optional<WeeklySchedule> resolve(ImportCandidate candidate) {
         return candidate.osmPlace()
