@@ -2,6 +2,7 @@ package edu.najah.stu.presentation;
 
 import edu.najah.stu.OrderTestData;
 import edu.najah.stu.delivery.DriverAssignmentService;
+import edu.najah.stu.domain.BicycleDriver;
 import edu.najah.stu.domain.CarDriver;
 import edu.najah.stu.domain.Order;
 import edu.najah.stu.domain.OrderStatus;
@@ -198,13 +199,14 @@ class OrderConsolesTest {
 
     @Test
     void managerMistakesShowErrors() {
-        Order order = placedOrder();
+        placedOrder();
 
         managerScreen("1", "9", "2", "O9", "3", "O1", "7", "3", "O1", "1", "4", "O1", "lots", "4", "O1", "10", "0");
 
         assertTrue(printed.contains("Unknown choice: 9"));
         assertTrue(printed.contains("Error: Order not found: O9"));
-        assertTrue(printed.contains("Error: Please choose 1 or 2"));
+        assertTrue(printed.contains("Error: Please choose 1, 2 or 3"));
+        assertTrue(printed.contains("No available driver can take order O1 right now."), printed);
         assertTrue(printed.contains("Error: No available driver can deliver order O1 right now"), printed);
         assertTrue(printed.contains("Error: Please type an amount like 45.50"));
         assertTrue(printed.contains("Error: Cash is paid on delivery"), printed);
@@ -230,6 +232,31 @@ class OrderConsolesTest {
         assertTrue(printed.contains("Nearest driver: Yousef (Car)"), printed);
         assertTrue(printed.contains("Payment rejected: the amount is less than the total."), printed);
         assertEquals(PaymentStatus.REJECTED, order.getPaymentStatus());
+    }
+
+    @Test
+    void managerSeesTheDriversAndPicksOneById() {
+        drivers.save(new CarDriver("D4", "Yousef", OrderTestData.CAMPUS));
+        drivers.save(new BicycleDriver("D1", "Ahmad", OrderTestData.CAMPUS));
+        placedOrder();
+
+        managerScreen("3", "O1", "3", "d1", "0");
+
+        assertTrue(printed.contains("Drivers who can take order O1:"), printed);
+        assertTrue(printed.contains("  D4 | Yousef | Car | 0.00 km from the restaurant | about "), printed);
+        assertTrue(printed.contains("  D1 | Ahmad | Bicycle | 0.00 km from the restaurant | about "), printed);
+        assertTrue(printed.contains("Chosen driver: Ahmad (Bicycle) will deliver order O1"), printed);
+    }
+
+    @Test
+    void pickingADriverWhoIsNotOnTheListShowsAnError() {
+        drivers.save(new CarDriver("D4", "Yousef", OrderTestData.CAMPUS));
+        placedOrder();
+
+        managerScreen("3", "O1", "3", "D9", "3", "O1", "3", "", "0");
+
+        assertTrue(printed.contains("Error: No available driver can deliver order O1 right now"), printed);
+        assertTrue(printed.contains("Error: Please type a driver id"), printed);
     }
 
     @Test

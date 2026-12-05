@@ -9,7 +9,9 @@ public enum Role {
     CUSTOMER("Customer"),
 
     /** Runs one restaurant: its hours, location and menu. */
-    MANAGER("Manager");
+    MANAGER("Manager"),
+    /** Oversees every restaurant and can run any of them like its manager. */
+    ADMIN("Admin");
 
     private final String displayName;
 
