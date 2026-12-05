@@ -9,6 +9,13 @@ import java.math.BigDecimal;
  */
 public class ExpressDeliveryPricing implements PricingStrategy {
 
+    /**
+     * Creates the express delivery pricing.
+     */
+    public ExpressDeliveryPricing() {
+        // nothing to set up
+    }
+
     /** The extra fee for express delivery, in ILS. */
     public static final BigDecimal EXPRESS_FEE = new BigDecimal("10");
 

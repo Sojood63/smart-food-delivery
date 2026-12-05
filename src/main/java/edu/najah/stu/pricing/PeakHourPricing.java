@@ -9,6 +9,13 @@ import java.math.BigDecimal;
  */
 public class PeakHourPricing implements PricingStrategy {
 
+    /**
+     * Creates the peak hour pricing.
+     */
+    public PeakHourPricing() {
+        // nothing to set up
+    }
+
     /** The delivery fee is multiplied by this at peak hours. */
     public static final BigDecimal FEE_FACTOR = new BigDecimal("1.5");
 

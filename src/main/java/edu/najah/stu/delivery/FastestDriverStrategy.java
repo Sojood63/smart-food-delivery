@@ -14,6 +14,13 @@ import java.util.Optional;
  */
 public class FastestDriverStrategy implements DriverSelectionStrategy {
 
+    /**
+     * Creates a strategy that picks the fastest driver.
+     */
+    public FastestDriverStrategy() {
+        // nothing to set up
+    }
+
     @Override
     public String name() {
         return "Fastest driver";

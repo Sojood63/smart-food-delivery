@@ -9,6 +9,13 @@ import java.math.BigDecimal;
  */
 public class NormalPricing implements PricingStrategy {
 
+    /**
+     * Creates the normal pricing.
+     */
+    public NormalPricing() {
+        // nothing to set up
+    }
+
     @Override
     public Bill price(BigDecimal subtotal, BigDecimal baseFee) {
         return new Bill(subtotal, baseFee, BigDecimal.ZERO, "Normal");

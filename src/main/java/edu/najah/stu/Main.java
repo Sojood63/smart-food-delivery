@@ -71,6 +71,13 @@ public class Main {
             new DriverAssignmentService(InMemoryDriverRepository.withDemoDrivers(), orders, events), in, System.out);
 
     /**
+     * Creates the application with all its parts wired together.
+     */
+    public Main() {
+        // nothing to set up
+    }
+
+    /**
      * Runs the program in the console.
      *
      * @param args not used
@@ -99,13 +106,13 @@ public class Main {
         System.out.println("Map data (c) OpenStreetMap contributors");
     }
 
-    private String ask(String menu) {
-        System.out.println(menu);
+    private String askManager() {
+        System.out.println(MANAGER_MENU);
         return in.hasNextLine() ? in.nextLine().trim() : "0";
     }
 
     private void managerMenu(User manager) {
-        String choice = ask(MANAGER_MENU);
+        String choice = askManager();
         while (!choice.equals("0")) {
             switch (choice) {
                 case "1" -> managerConsole.run(manager);
@@ -114,7 +121,7 @@ public class Main {
                 case "4" -> reload();
                 default -> System.out.println("Unknown choice: " + choice);
             }
-            choice = ask(MANAGER_MENU);
+            choice = askManager();
         }
     }
 

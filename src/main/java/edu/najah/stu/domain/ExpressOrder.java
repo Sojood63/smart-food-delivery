@@ -7,6 +7,13 @@ import java.time.LocalDateTime;
  */
 public final class ExpressOrder implements OrderType {
 
+    /**
+     * Creates an express order type.
+     */
+    public ExpressOrder() {
+        // nothing to set up
+    }
+
     @Override
     public String name() {
         return "Express";

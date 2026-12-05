@@ -11,6 +11,13 @@ import java.util.Optional;
  */
 public class ManualHoursStrategy implements HoursStrategy {
 
+    /**
+     * Creates a strategy that reads hours typed in by hand.
+     */
+    public ManualHoursStrategy() {
+        // nothing to set up
+    }
+
     @Override
     public Optional<WeeklySchedule> resolve(ImportCandidate candidate) {
         WeeklySchedule schedule = HoursParser.parse(candidate.entry().hoursText(), HoursSource.MANUAL);

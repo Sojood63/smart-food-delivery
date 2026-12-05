@@ -12,6 +12,13 @@ import java.util.Optional;
  */
 public class InMemoryOrderRepository implements OrderRepository {
 
+    /**
+     * Creates an empty order repository.
+     */
+    public InMemoryOrderRepository() {
+        // nothing to set up
+    }
+
     /** The orders by id, oldest first. */
     private final Map<String, Order> orders = new LinkedHashMap<>();
 
