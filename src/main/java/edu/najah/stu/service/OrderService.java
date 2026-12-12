@@ -102,9 +102,7 @@ public class OrderService {
      */
     public Order placeOrder(User customer, String restaurantId, Map<String, Integer> quantities,
                             DeliveryAddress address, OrderType type, String promoCode) {
-        if (customer == null || customer.getRole() != Role.CUSTOMER) {
-            throw new OrderRejectedException("Only a customer can place an order");
-        }
+        requireCustomer(customer);
         Restaurant restaurant = restaurants.findById(restaurantId)
                 .orElseThrow(() -> new RestaurantNotFoundException(restaurantId));
         LocalDateTime now = timeProvider.now();
@@ -113,6 +111,20 @@ public class OrderService {
         }
         List<OrderLine> lines = toLines(restaurant, quantities);
         double distanceKm = checkDeliveryPolicies(restaurant, address, lines);
+        Bill bill = makeBill(type, promoCode, now, lines, distanceKm);
+        Order order = new Order("O" + (orders.findAll().size() + 1), customer, restaurant, lines, address, type,
+                bill, now);
+        saveAndNotify(order, restaurant);
+        return order;
+    }
+
+    private void saveAndNotify(Order order, Restaurant restaurant) {
+        orders.save(order);
+        events.publish(OrderEvent.placed(order));
+        staffOf(restaurant).forEach(staff -> events.publish(OrderEvent.newOrderForRestaurant(staff, order)));
+    }
+
+    private Bill makeBill(OrderType type, String promoCode, LocalDateTime now, List<OrderLine> lines, double distanceKm) {
         if (type == null) {
             throw new OrderRejectedException("Order type must be chosen");
         }
@@ -123,12 +135,13 @@ public class OrderService {
         } catch (IllegalArgumentException e) {
             throw new OrderRejectedException(e.getMessage());
         }
-        Order order = new Order("O" + (orders.findAll().size() + 1), customer, restaurant, lines, address, type,
-                bill, now);
-        orders.save(order);
-        events.publish(OrderEvent.placed(order));
-        staffOf(restaurant).forEach(staff -> events.publish(OrderEvent.newOrderForRestaurant(staff, order)));
-        return order;
+        return bill;
+    }
+
+    private static void requireCustomer(User customer) {
+        if (customer == null || customer.getRole() != Role.CUSTOMER) {
+            throw new OrderRejectedException("Only a customer can place an order");
+        }
     }
 
     /**
