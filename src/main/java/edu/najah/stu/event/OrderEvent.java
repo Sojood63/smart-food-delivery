@@ -14,7 +14,7 @@ import edu.najah.stu.domain.User;
  */
 public record OrderEvent(User recipient, Order order, String subject, String message) implements UserEvent {
 
-    private static final String ORDER = "Order ";
+    private static final String SUBJECT_PREFIX = "Order ";
 
     /**
      * The customer placed an order.
@@ -23,7 +23,7 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
      * @return the event for the customer
      */
     public static OrderEvent placed(Order order) {
-        return new OrderEvent(order.getCustomer(), order, ORDER + order.getId() + " received",
+        return new OrderEvent(order.getCustomer(), order, SUBJECT_PREFIX + order.getId() + " received",
                 "We sent your order to " + order.getRestaurant().getName() + ". Total: "
                         + order.total().toPlainString() + " ILS, paid in cash on delivery.");
     }
@@ -49,7 +49,7 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
      * @return the event for the restaurant
      */
     public static OrderEvent cancelledForRestaurant(User staff, Order order) {
-        return new OrderEvent(staff, order, ORDER + order.getId() + " cancelled by the customer",
+        return new OrderEvent(staff, order, SUBJECT_PREFIX + order.getId() + " cancelled by the customer",
                 order.getCustomer().getUsername() + " cancelled the order before it was prepared.");
     }
 
@@ -71,7 +71,7 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
             default -> "Your order is " + order.getStatus().getDisplayName() + ".";
         };
         return new OrderEvent(order.getCustomer(), order,
-                ORDER + order.getId() + ": " + order.getStatus().getDisplayName(), text);
+                SUBJECT_PREFIX + order.getId() + ": " + order.getStatus().getDisplayName(), text);
     }
 
     /**
@@ -82,7 +82,7 @@ public record OrderEvent(User recipient, Order order, String subject, String mes
      */
     public static OrderEvent driverAssigned(Order order) {
         String driver = order.getDriver().map(d -> d.getName() + " (" + d.vehicle() + ")").orElse("A driver");
-        return new OrderEvent(order.getCustomer(), order, ORDER + order.getId() + ": driver assigned",
+        return new OrderEvent(order.getCustomer(), order, SUBJECT_PREFIX + order.getId() + ": driver assigned",
                 driver + " will deliver your order.");
     }
 }

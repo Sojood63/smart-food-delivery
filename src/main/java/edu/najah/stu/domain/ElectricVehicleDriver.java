@@ -5,6 +5,10 @@ package edu.najah.stu.domain;
  * to reach the customer and come back.
  */
 public class ElectricVehicleDriver extends Driver {
+    private static final double SPEED_KMH = 30;
+    private static final double MAX_DISTANCE_KM = 20;
+    private static final int MAX_ITEMS = 30;
+    private static final int ROUND_TRIP = 2;
 
     private final double rangeKm;
 
@@ -17,7 +21,7 @@ public class ElectricVehicleDriver extends Driver {
      * @param rangeKm  how far the battery can still go, in km; zero or more
      */
     public ElectricVehicleDriver(String id, String name, Location location, double rangeKm) {
-        super(id, name, location, 30, 20, 30);
+        super(id, name, location, SPEED_KMH, MAX_DISTANCE_KM, MAX_ITEMS);
         if (rangeKm < 0) {
             throw new IllegalArgumentException("Battery range must be zero or more");
         }
@@ -43,6 +47,6 @@ public class ElectricVehicleDriver extends Driver {
      */
     @Override
     public boolean canDeliver(double tripKm, int itemCount) {
-        return super.canDeliver(tripKm, itemCount) && tripKm * 2 <= rangeKm;
+        return super.canDeliver(tripKm, itemCount) && tripKm * ROUND_TRIP <= rangeKm;
     }
 }
