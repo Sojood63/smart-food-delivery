@@ -14,8 +14,8 @@ Software Engineering (10636313) course project, An-Najah National University, fi
 | Member | GitHub | Work |
 |--------|--------|------|
 | Sojood Saed| [@Sojood63](https://github.com/Sojood63) | Team lead and integrator: project setup, CI and SonarCloud, architecture, login, file storage, manager panel, emails |
-| Zeina Suwwan |[@ZeinaSuwwan](https://github.com/ZeinaSuwwan)| Restaurant opening hours, restaurant data collection |
-| Mira Hussain | [@mirahussain11](https://github.com/mirahussain11) | Login roles and demo accounts idea, menu data collection |
+| Zeina Suwwan |[@ZeinaSuwwan](https://github.com/ZeinaSuwwan)| Restaurant opening hours, restaurant data collection, UML class diagrams (Phase 2) |
+| Mira Hussain | [@mirahussain11](https://github.com/mirahussain11) | Login roles and demo accounts idea, menu data collection, code smell refactoring and Javadoc (Phase 2) |
 
 ## Design
 
@@ -31,6 +31,11 @@ prices, `DriverSelectionStrategy` for drivers) and **Observer** (`EventBus` and
 `EmailEventListener`: an email for every event). Polymorphism: order types and driver types.
 Services depend on interfaces (`RestaurantRepository`, `EventPublisher`, `TimeProvider`,
 `MailSender`), so tests replace them with Mockito mocks.
+
+The UML class diagrams are in [`docs/UML`](docs/UML): an [overview](docs/UML/12_full_overview.png),
+a [full detailed diagram](docs/UML/11_full_detailed.pdf) and one diagram per package.
+
+![UML class diagram overview](docs/UML/12_full_overview.png)
 
 ## Sprint 1 features
 
@@ -50,7 +55,7 @@ Services depend on interfaces (`RestaurantRepository`, `EventPublisher`, `TimePr
 | US2.3 Delivery policies | Restaurant must be within 5 km of the address, food at least 20 ILS, address inside Nablus |
 | US2.4 Cancel an order | Only the customer's own Pending order can be cancelled; it becomes Cancelled |
 | US3.1 Assign a driver | Only available drivers whose vehicle fits the order; the driver becomes Busy and the order records the driver |
-| US3.2 Smart selection | Strategy: `NearestDriverStrategy` or `FastestDriverStrategy`; rejected when no driver is eligible |
+| US3.2 Smart selection | Strategy: `NearestDriverStrategy`, `FastestDriverStrategy` or `ChosenDriverStrategy` (a driver id picked from the list); rejected when no driver is eligible |
 | US3.3 / US3.4 Notifications | Every status change, driver assignment, out for delivery and delivery sends an email (Observer) |
 | US4.1 Order status | Pending → Confirmed → Preparing → Ready → Out for delivery → Delivered; other steps are rejected |
 | US4.2 Delivery cost | 5 ILS + 2 ILS per km, included in the bill |
@@ -65,6 +70,27 @@ The admin (`sojood`) first picks any restaurant from a numbered list and then wo
 Before a driver is assigned, the program lists every driver who can take the order (distance and minutes);
 the manager then picks the nearest, the fastest, or a driver id from that list.
 Orders and the five demo drivers are kept in memory while the program runs.
+
+## Phase 2: quality and documentation
+
+| Item | Result |
+|------|--------|
+| Tests | 634 JUnit 5 tests, all passing |
+| Coverage (JaCoCo) | 95.8% of lines, 94% of instructions, 93% of branches |
+| SonarCloud | Quality gate passed, 0 open issues, A ratings, 0.0% duplication |
+| Javadoc | Generated for all public classes with 0 warnings |
+| UML | [`docs/UML`](docs/UML): overview, full detailed and 10 package diagrams |
+
+Code smells refactored in Phase 2 (pull request #24), without changing behaviour:
+
+| Code smell | Where | Refactoring |
+|------------|-------|-------------|
+| Confusing name (SonarCloud Blocker) | constant `ORDER` next to the field `order` in `OrderEvent` | Rename Field: `SUBJECT_PREFIX` |
+| Magic numbers | driver limits passed as `15, 3, 5` in the four driver classes | Replace Magic Number with named constants (`SPEED_KMH`, `MAX_DISTANCE_KM`, `MAX_ITEMS`, `ROUND_TRIP`) |
+| Long method | `OrderService.placeOrder()` (30 lines, five jobs) | Extract Method: `requireCustomer()`, `makeBill()`, `saveAndNotify()` |
+
+To generate the Java documentation: IntelliJ IDEA, **Tools → Generate JavaDoc**, module
+`smart-food-delivery` without test sources, then open `index.html` in the output folder.
 
 ## Run
 
